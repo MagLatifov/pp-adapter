@@ -1,6 +1,7 @@
 package com.example.pp.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -62,6 +63,26 @@ public class GlobalControllerExceptionHandler {
         String details = e.getBindingResult().getFieldErrors()
                 .stream()
                 .map(error -> error.getField() + " : " + error.getDefaultMessage())
+                .collect(Collectors.joining("; "));
+
+        return buildErrorResponse(
+                HttpStatus.BAD_REQUEST,
+                "Ошибка валидации",
+                details,
+                request
+        );
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ErrorResponse> handleConstraintViolationException(
+            ConstraintViolationException e,
+            HttpServletRequest request) {
+
+        log.warn("Ошибка валидации параметров: {}", e.getMessage());
+
+        String details = e.getConstraintViolations()
+                .stream()
+                .map(v -> v.getPropertyPath() + ": " + v.getMessage())
                 .collect(Collectors.joining("; "));
 
         return buildErrorResponse(

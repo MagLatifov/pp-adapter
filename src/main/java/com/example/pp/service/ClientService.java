@@ -17,6 +17,7 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
@@ -33,6 +34,7 @@ public class ClientService {
     final ClientRepository clientRepository;
     final ClientMapper clientMapper;
     final KafkaTemplate<String, Object> kafkaTemplate;
+    final Clock clock;
 
     @Value("${spring.kafka.topic.messaging}")
     String topicSms;
@@ -80,7 +82,7 @@ public class ClientService {
             }
         }
 
-        if (LocalTime.now().isAfter(LocalTime.of(19, 0))) {
+        if (LocalTime.now(clock).isAfter(LocalTime.of(19, 0))) {
             log.info("Время после 19:00. Рассылка отложена до следующего дня.");
             return;
         }
