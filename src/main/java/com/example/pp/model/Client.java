@@ -28,7 +28,7 @@ public class Client {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "client_gen")
-    @SequenceGenerator(name = "client_gen", sequenceName = "client_seq", allocationSize = 20)
+    @SequenceGenerator(name = "client_gen", sequenceName = "client_seq", allocationSize = 15)
     Long id;
 
     @Column(name = "full_name", length = 255)
