@@ -1,2 +1,54 @@
 server:
-  port: 8080
+  port: 8081
+
+app:
+  discount: 10
+  scheduling:
+    sync-cron: 0 0 * * * *
+
+db-schema: message_service
+
+spring:
+
+  datasource:
+    url: jdbc:postgresql://localhost:5433/postgres?reWriteBatchedInserts=true&currentSchema=${db-schema}
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.xml
+    enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          batch_size: 15
+          order_inserts: true
+          order_updates: true
+        generate_statistics: true
+
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    topic:
+      messaging: messageSMS
+   # consumer:
+   #   group-id: my-clients
+
+management:
+  health:
+    db:
+      enabled: true
+    kafka:
+      enabled: true
+
+clients:
+  service:
+    url: http://localhost:8083
